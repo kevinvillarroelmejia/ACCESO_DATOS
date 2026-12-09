@@ -39,7 +39,7 @@ public class Main {
 		emf.close();
 	}
 
-	private static void insertarEstadisticasPais(String string, int i, int j, BigDecimal k) {
+	private static void insertarEstadisticasPais(String string, int i, int j, Long k) {
 		
 	}
 
