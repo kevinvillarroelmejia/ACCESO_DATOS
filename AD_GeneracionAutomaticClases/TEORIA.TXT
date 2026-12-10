@@ -1,3 +1,4 @@
 MODIFICACIONES: INSERT-UPDATE DELETE - SE TIENE QUE HACER UN COMMIT AL HACER UN CAMBIO
 
 persisten + commit solo para ---> insert
+

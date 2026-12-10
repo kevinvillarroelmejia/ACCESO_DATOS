@@ -1,6 +1,7 @@
 package main;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
@@ -23,47 +24,130 @@ public class Main {
 //			listadoNombresPaises(em);
 //			verIdiomas(em, "Spain");
 //			insertarContinente(em,"Chiquitistan");
-			insertarIdiomaPais(em, "Spain", "Shambala", true);
-			insertarRegion(em,"Chiquitistan","Regios de la pandera");//grabar un nueva region 
-			
-			//metodo que inserte nuevas estadisticas para un pais
-				//2026
-				//poblacion 490935642
-				//PIB 1690000000000
-			insertarEstadisticasPais("España",2026,490935642,1690000000000);
-			
+//			insertarIdiomaPais(em, "Spain", "Shambala", true);
+//			insertarRegion(em,"Chiquitistan","Regios de la pandera");//grabar un nueva region 
+
+			// metodo que inserte nuevas estadisticas para un pais
+			// 2026
+			// poblacion 490935642
+			// PIB 1690000000000
+//			insertarEstadisticasPais(em, "España",2026,490935642,1690000000000L);//cuando utilizamos un long tenemos que poner L
+
+//			modificaNombrePais(em,"Spain","Espana");
+
+			// METOD QUE BORRA
+			borrarRegistro(em, "region");
+
 		} catch (Exception e) {
 			System.out.println("Error: " + e.getMessage());
 		}
 		em.close();
 		emf.close();
 	}
-
-	private static void insertarEstadisticasPais(String string, int i, int j, Long k) {
+	private static void borrarContinente(EntityManager em, String continente) {
 		
 	}
 
-	//metodo para crear una nueva region
+		
+
+	//borrar registro de manera MANUAL
+	private static void borrarRegistro(EntityManager em, String region) {
+		EntityTransaction tx = em.getTransaction();
+		String jpql1 = "FROM Regions WHERE name=:region"; // consulta para saber el id del pais
+		try {
+			tx.begin();
+			Regions r = em.createQuery(jpql1, Regions.class).setParameter("region", region).getSingleResult();
+			em.remove(r);
+			tx.commit();
+
+		} catch (Exception e) {
+			tx.rollback(); // SI ALGO FALLA HACEMOS UN rollback para volver atras
+			System.out.println("Error " + e.getMessage());
+		}
+
+	}
+
+	private static void modificaDatosPais(EntityManager em, String pais, int area, LocalDate fecha) {
+		EntityTransaction tx = em.getTransaction();
+		String jpql1 = "FROM Countries WHERE name=:pais"; // consulta para saber el id del pais
+
+		try {
+			tx.begin();
+			Countries c = em.createQuery(jpql1, Countries.class).setParameter("pais", pais).getSingleResult();
+
+			c.setArea(new BigDecimal(area));// creamos para convertir
+			c.setNationalDay(java.sql.Date.valueOf(fecha));
+
+			tx.commit();
+			System.out.println("Modificacion correcta");
+		} catch (Exception e) {
+			tx.rollback(); // SI ALGO FALLA HACEMOS UN rollback para volver atras
+			System.out.println("Error " + e.getMessage());
+		}
+
+	}
+
+	// metodo UPDATE que modifica el nombre de un pais
+	private static void modificaNombrePais(EntityManager em, String nombreViejo, String nombreNuevo) {
+		EntityTransaction tx = em.getTransaction();
+		String jpql1 = "FROM Countries WHERE name=:pais"; // consulta para saber el id del pais
+
+		try {
+			tx.begin();
+			Countries c = em.createQuery(jpql1, Countries.class).setParameter("pais", nombreViejo).getSingleResult();
+
+			c.setName(nombreNuevo); // modificacion hecha -- YA ESTA
+
+			tx.commit();
+			System.out.println("Modificacion correcta");
+		} catch (Exception e) {
+			tx.rollback(); // SI ALGO FALLA HACEMOS UN rollback para volver atras
+			System.out.println("Error " + e.getMessage());
+		}
+
+	}
+
+	private static void insertarEstadisticasPais(EntityManager em, String pais, int año, int poblacion, Long pib) {
+		EntityTransaction tx = em.getTransaction();
+		String jpql1 = "FROM Countries WHERE name=:pais"; // consulta para saber el id del pais
+		try {
+			tx.begin();
+			Countries c = em.createQuery(jpql1, Countries.class).setParameter("pais", pais).getSingleResult();
+			CountryStatsId id = new CountryStatsId(c.getCountryId(), año);
+
+			CountryStats e = new CountryStats(id, c, poblacion, pib);
+
+			em.persist(e);
+
+			tx.commit();
+		} catch (Exception e) {
+			tx.rollback(); // SI ALGO FALLA HACEMOS UN rollback para volver atras
+		}
+
+	}
+
+	// metodo para crear una nueva region
 	private static void insertarRegion(EntityManager em, String continente, String region) {
 		EntityTransaction tx = em.getTransaction();
 		String jpql1 = "FROM countinents WHERE name=:continente"; // consulta para saber el id del pais
 
 		try {
 			tx.begin();
-			Continents c=em.createQuery(jpql1,Continents.class)
-					.setParameter("continente", continente)
+			Continents c = em.createQuery(jpql1, Continents.class).setParameter("continente", continente)
 					.getSingleResult();
-			
-			Regions r=new Regions(c,region);
-			
+
+			Regions r = new Regions(c, region);
+
 			em.persist(r);
-			
-			System.out.println("ID: "+r.getRegionId()); //para comprobar que se guardo
+
+			System.out.println("ID: " + r.getRegionId()); // para comprobar que se guardo
 			tx.commit();
-			} catch (Exception e) {
+			System.out.println("Grabacion correcta");
+		} catch (Exception e) {
 			tx.rollback(); // SI ALGO FALLA HACEMOS UN rollback para volver atras
+			System.out.println("Error " + e.getMessage());
 		}
-		
+
 	}
 
 	private static void insertarIdiomaPais(EntityManager em, String nombrePais, String nombreIdioma,
